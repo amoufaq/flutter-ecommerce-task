@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
-import '../../core/constants/api_constants.dart';
-import '../../core/errors/app_exception.dart';
+import '../../../core/constants/api_constants.dart';
+import '../../../core/errors/app_exception.dart';
 
 class FakeStoreApiClient {
   FakeStoreApiClient({Dio? dio})
@@ -59,10 +59,34 @@ class FakeStoreApiClient {
     }
   }
 
-  Future<Map<String, dynamic>> createProduct(Map<String, dynamic> body) async {
+  /// POST /auth/login — returns `{ "token": "..." }`.
+  Future<Map<String, dynamic>> login({
+    required String username,
+    required String password,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {
+          'username': username,
+          'password': password,
+        },
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppException('Invalid response from server.');
+      }
+      return data;
+    } on DioException catch (e) {
+      throw AppException.fromDio(e);
+    }
+  }
+
+  /// POST /users — returns the created user map (mock API).
+  Future<Map<String, dynamic>> registerUser(Map<String, dynamic> body) async {
     try {
       final response =
-          await _dio.post<Map<String, dynamic>>('/products', data: body);
+          await _dio.post<Map<String, dynamic>>('/users', data: body);
       final data = response.data;
       if (data == null) {
         throw const AppException('Invalid response from server.');

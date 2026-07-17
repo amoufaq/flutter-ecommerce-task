@@ -1,5 +1,5 @@
 import '../models/product.dart';
-import '../services/fake_store_api_client.dart';
+import '../datasources/remote/fake_store_api_client.dart';
 
 class ProductRepository {
   ProductRepository(this._client);
@@ -23,23 +23,6 @@ class ProductRepository {
 
   Future<Product> fetchProductById(int id) async {
     final map = await _client.getProduct(id);
-    return Product.fromJson(map);
-  }
-
-  Future<Product> createProduct({
-    required String title,
-    required double price,
-    required String description,
-    required String image,
-    required String category,
-  }) async {
-    final map = await _client.createProduct({
-      'title': title,
-      'price': price,
-      'description': description,
-      'image': image,
-      'category': category,
-    });
     return Product.fromJson(map);
   }
 }

@@ -1,18 +1,13 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
-
+import '../datasources/local/cart_local_data_source.dart';
 import '../models/cart_line.dart';
 import '../models/product.dart';
 
-const _cartStorageKey = 'e_commerce_cart_lines_v1';
-
 class CartRepository {
-  CartRepository(this._prefs) {
-    _loadFromPrefs();
+  CartRepository(this._localDataSource) {
+    _lines.addAll(_localDataSource.loadLines());
   }
 
-  final SharedPreferences _prefs;
+  final CartLocalDataSource _localDataSource;
   final List<CartLine> _lines = [];
 
   List<CartLine> get lines => List.unmodifiable(_lines);
@@ -22,25 +17,7 @@ class CartRepository {
 
   int get totalItemCount => _lines.fold(0, (sum, line) => sum + line.quantity);
 
-  void _loadFromPrefs() {
-    final raw = _prefs.getString(_cartStorageKey);
-    if (raw == null || raw.isEmpty) return;
-    try {
-      final list = jsonDecode(raw) as List<dynamic>;
-      _lines.clear();
-      for (final e in list) {
-        _lines.add(CartLine.fromJson(e as Map<String, dynamic>));
-      }
-    } catch (_) {
-      _lines.clear();
-    }
-  }
-
-  void _persist() {
-    final encoded =
-        jsonEncode(_lines.map((e) => e.toJson()).toList(growable: false));
-    _prefs.setString(_cartStorageKey, encoded);
-  }
+  void _persist() => _localDataSource.saveLines(_lines);
 
   void addOrIncrement(Product product) {
     final i = _lines.indexWhere((l) => l.product.id == product.id);
@@ -80,6 +57,6 @@ class CartRepository {
 
   void clear() {
     _lines.clear();
-    _persist();
+    _localDataSource.clearStorage();
   }
 }

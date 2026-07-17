@@ -10,6 +10,11 @@ class AppException implements Exception {
 
   static AppException fromDio(Object error) {
     if (error is DioException) {
+      if (error.response?.statusCode == 401) {
+        return const AppException(
+          'Invalid username or password. For Fake Store demo login, try johnd / m38rmF\$',
+        );
+      }
       final msg = error.message;
       if (msg != null && msg.isNotEmpty) {
         return AppException(msg);

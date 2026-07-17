@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/models/product.dart';
 import '../data/repositories/product_repository.dart';
+import '../features/auth/view/sign_in_screen.dart';
+import '../features/auth/view/sign_up_screen.dart';
 import '../features/cart/view/cart_screen.dart';
 import '../features/home/view/home_screen.dart';
 import '../features/home/viewmodel/home_cubit.dart';
-import '../features/insert_product/view/insert_product_page.dart';
-import '../features/insert_product/viewmodel/insert_product_cubit.dart';
 import '../features/product_detail/view/product_detail_screen.dart';
+import '../features/profile/view/profile_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -16,7 +17,9 @@ class AppRoutes {
   static const String home = '/';
   static const String productDetail = '/product';
   static const String cart = '/cart';
-  static const String insertProduct = '/insert-product';
+  static const String signIn = '/sign-in';
+  static const String signUp = '/sign-up';
+  static const String profile = '/profile';
 }
 
 class AppRouter {
@@ -50,13 +53,20 @@ class AppRouter {
           settings: settings,
           builder: (_) => const CartScreen(),
         );
-      case AppRoutes.insertProduct:
-        return MaterialPageRoute<Product?>(
+      case AppRoutes.signIn:
+        return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => BlocProvider(
-            create: (_) => InsertProductCubit(_productRepository),
-            child: const InsertProductPage(),
-          ),
+          builder: (_) => const SignInScreen(),
+        );
+      case AppRoutes.signUp:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const SignUpScreen(),
+        );
+      case AppRoutes.profile:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ProfileScreen(),
         );
       default:
         return null;
