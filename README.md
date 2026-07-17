@@ -102,6 +102,23 @@ More users: https://fakestoreapi.com/users
 - **`CartCubit`** — syncs with `CartRepository` for add/remove/quantity.
 - **`AuthCubit`** — sign in, sign up, sign out, session restore.
 
+## Challenges Encountered
+
+While testing the release APK, the app failed with a DNS/host-lookup 
+error when calling the Fake Store API — but the *same* build worked 
+fine on the emulator and in debug mode on a physical device.
+
+After isolating the variable (debug APK on the same device worked, 
+release APK on the same device failed), I traced it to Android's 
+build-variant manifest merging: Flutter's default template declares 
+the `INTERNET` permission only in `android/app/src/debug/AndroidManifest.xml`, 
+which is used for development but not merged into release builds. Since 
+`android/app/src/main/AndroidManifest.xml` didn't declare the permission 
+itself, release builds silently lost network access.
+
+**Fix:** added `<uses-permission android:name="android.permission.INTERNET"/>` 
+to the main manifest so it applies to all build variants.
+
 ## License
 
 Private assessment project — not published to pub.dev.
